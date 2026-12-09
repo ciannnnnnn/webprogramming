@@ -1,3 +1,15 @@
+// ---------- Splash Screen ----------
+
+window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+        const splash = document.querySelector("#splash");
+        if (splash) {
+            splash.classList.add("hidden");
+        }
+    }, 600);
+});
+
+
 // ---------- Dark / Light Theme ----------
 
 const root = document.documentElement;

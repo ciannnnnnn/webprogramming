@@ -8,9 +8,16 @@
 
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
-    <script src="auth.js" defer></script>
 </head>
-<body data-page="notices">
+<body>
+
+    <!-- Splash Screen -->
+    <div id="splash">
+        <img src="image1.png" alt="PCLU Logo">
+        <h1>Polytechnic College of La Union</h1>
+        <p>Welcome to Campus Notices</p>
+        <div class="loader"></div>
+    </div>
 
     <!-- Header -->
     <header>
@@ -19,11 +26,7 @@
 
         <h1>Polytechnic College of La Union - Campus Notices</h1>
 
-        <div class="header-actions">
-            <span id="userGreeting" class="user-greeting"></span>
-            <button type="button" id="logoutBtn" class="btn-secondary">Log out</button>
-            <button type="button" id="themeToggle">Dark</button>
-        </div>
+        <button type="button" id="themeToggle">Dark</button>
 
         <nav>
             <ul>
@@ -75,7 +78,38 @@
             <section id="notices">
                 <h2>Campus Notices</h2>
 
-                <div id="noticeList"></div>
+                <div id="noticeList">
+
+                    <article class="notice">
+                        <h3>Library hours extended</h3>
+
+                        <p class="meta">
+                            12 October 2026
+                            <span class="tag">Academic</span>
+                        </p>
+
+                        <p>
+                            The library will remain open until 9 PM
+                            during examination week.
+                        </p>
+                    </article>
+
+                    <article class="notice">
+                        <h3>University announcement</h3>
+
+                        <p class="meta">
+                            15 October 2026
+                            <span class="tag">Announcement</span>
+                        </p>
+
+                        <p>
+                            Students are encouraged to check the
+                            university bulletin board for the latest
+                            campus announcements.
+                        </p>
+                    </article>
+
+                </div>
 
                 <p id="emptyMessage" hidden>
                     No notices available.
