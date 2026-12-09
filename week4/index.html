@@ -1,33 +1,29 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Bulacan State University - Campus Notices</title>
+    <title>Polytechnic College of La Union - Campus Notices</title>
 
     <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+    <script src="auth.js" defer></script>
 </head>
-
-<body>
-
-    <!-- Splash Screen -->
-    <div id="splash">
-        <h1>Bulacan State University</h1>
-        <p>Welcome to Campus Notices</p>
-        <div class="loader"></div>
-    </div>
+<body data-page="notices">
 
     <!-- Header -->
     <header>
+        <img class="logo" src="image1.png"
+             alt="Polytechnic College of La Union seal">
 
-        <h1>Bulacan State University - Campus Notices</h1>
+        <h1>Polytechnic College of La Union - Campus Notices</h1>
 
-        <button type="button" id="themeToggle">
-            Dark
-        </button>
+        <div class="header-actions">
+            <span id="userGreeting" class="user-greeting"></span>
+            <button type="button" id="logoutBtn" class="btn-secondary">Log out</button>
+            <button type="button" id="themeToggle">Dark</button>
+        </div>
 
         <nav>
             <ul>
@@ -36,25 +32,22 @@
                 <li><a href="#submit">Post a notice</a></li>
             </ul>
         </nav>
-
     </header>
 
-    <!-- Main Content -->
-    <main>
+    <!-- Main Layout -->
+    <div class="layout">
 
-        <!-- Upcoming Deadlines -->
-        <section id="deadlines">
-
+        <!-- Sidebar -->
+        <aside id="deadlines">
             <h2>Upcoming deadlines</h2>
 
             <table>
-
                 <caption>Deadlines this month</caption>
 
                 <thead>
                     <tr>
-                        <th>Activity</th>
-                        <th>Date</th>
+                        <th scope="col">Activity</th>
+                        <th scope="col">Date</th>
                     </tr>
                 </thead>
 
@@ -63,147 +56,92 @@
                         <td>Enrollment ends</td>
                         <td>20 January</td>
                     </tr>
-
                     <tr>
                         <td>Registration deadline</td>
                         <td>25 January</td>
                     </tr>
-
                     <tr>
                         <td>Project submission</td>
                         <td>30 January</td>
                     </tr>
                 </tbody>
-
             </table>
+        </aside>
 
-        </section>
+        <!-- Main Content -->
+        <main>
 
-        <!-- Campus Notices -->
-        <section id="notices">
+            <!-- Campus Notices -->
+            <section id="notices">
+                <h2>Campus Notices</h2>
 
-            <h2>Campus Notices</h2>
+                <div id="noticeList"></div>
 
-            <div id="noticeList">
+                <p id="emptyMessage" hidden>
+                    No notices available.
+                </p>
+            </section>
 
-                <article class="notice">
+            <!-- Post a Notice -->
+            <section id="submit">
+                <h2>Post a notice</h2>
 
-                    <h2>Library hours extended</h2>
+                <form id="noticeForm">
 
-                    <p class="meta">
-                        12 October 2026
-                        <span class="tag">Academic</span>
+                    <p>
+                        <label for="title">Title</label>
+                        <input type="text" id="title"
+                               name="title" required>
                     </p>
 
                     <p>
-                        The library will remain open until 9 PM
-                        during examination week.
-                    </p>
+                        <label for="category">Category</label>
 
-                </article>
-
-                <article class="notice">
-
-                    <h2>University announcement</h2>
-
-                    <p class="meta">
-                        15 October 2026
-                        <span class="tag">Announcement</span>
+                        <select id="category" name="category" required>
+                            <option value="Academic">Academic</option>
+                            <option value="Announcement">Announcement</option>
+                            <option value="Event">Event</option>
+                            <option value="Other">Other</option>
+                        </select>
                     </p>
 
                     <p>
-                        Students are encouraged to check the
-                        university bulletin board for the latest
-                        campus announcements.
+                        <label for="date">Date</label>
+                        <input type="date" id="date"
+                               name="date" required>
                     </p>
 
-                </article>
+                    <p>
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message"
+                                  required></textarea>
+                    </p>
 
-            </div>
+                    <p>
+                        <label for="email">Your email</label>
+                        <input type="email" id="email"
+                               name="email" required>
+                    </p>
 
-            <p id="emptyMessage" hidden>
-                No notices available.
-            </p>
+                    <button type="submit">Post notice</button>
 
-        </section>
+                    <p id="formMessage"
+                       role="status"
+                       aria-live="polite"></p>
 
-        <!-- Post a Notice Form -->
-        <section id="submit">
+                </form>
+            </section>
 
-            <h2>Post a notice</h2>
-
-            <form id="noticeForm">
-
-                <p>
-                    <label for="title">Title</label>
-                    <input
-                        type="text"
-                        id="title"
-                        name="title"
-                        required
-                    >
-                </p>
-
-                <p>
-                    <label for="category">Category</label>
-
-                    <select id="category" name="category" required>
-                        <option value="Academic">Academic</option>
-                        <option value="Announcement">Announcement</option>
-                        <option value="Event">Event</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </p>
-
-                <p>
-                    <label for="date">Date</label>
-                    <input
-                        type="date"
-                        id="date"
-                        name="date"
-                        required
-                    >
-                </p>
-
-                <p>
-                    <label for="message">Message</label>
-                    <textarea
-                        id="message"
-                        name="message"
-                        required
-                    ></textarea>
-                </p>
-
-                <p>
-                    <label for="email">Your email</label>
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        required
-                    >
-                </p>
-
-                <button type="submit">Post notice</button>
-
-                <p id="formMessage" role="status" aria-live="polite"></p>
-
-            </form>
-
-        </section>
-
-    </main>
+        </main>
+    </div>
 
     <!-- Footer -->
     <footer>
-
         <p>
-            College of Computer Science, Bulacan State University
+            College of Computer Science,
+            Polytechnic College of La Union
         </p>
-
     </footer>
-
-    <script src="script.js"></script>
 
 </body>
 </html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Polytechnic College of La Union</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+    <script src="auth.js" defer></script>
+</head>
+<body data-page="register">
+
+    <header>
+        <img class="logo" src="image1.png" alt="Polytechnic College of La Union seal">
+        <h1>Polytechnic College of La Union - Register</h1>
+        <button type="button" id="themeToggle">Dark</button>
+    </header>
+
+    <main class="auth-container">
+        <section class="auth-card">
+            <h2>Create an Account</h2>
+
+            <form id="registerForm">
+                <p>
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" name="name" required>
+                </p>
+
+                <p>
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" name="email" required>
+                </p>
+
+                <p>
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" name="password" minlength="6" required>
+                </p>
+
+                <button type="submit">Register</button>
+
+                <p id="authMessage" role="status" aria-live="polite"></p>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account? <a href="login.html">Log in here</a>
+            </p>
+        </section>
+    </main>
+
+    <footer>
+        <p>College of Computer Science, Polytechnic College of La Union</p>
+    </footer>
+
+</body>
+</html>

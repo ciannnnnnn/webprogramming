@@ -1,34 +1,15 @@
-
-// ---------- Splash Screen ----------
-
-window.addEventListener("load", () => {
-
-    setTimeout(() => {
-
-        const splash = document.querySelector("#splash");
-
-        splash.classList.add("hidden");
-
-    }, 2000);
-
-});
-
-
 // ---------- Dark / Light Theme ----------
 
 const root = document.documentElement;
 const toggle = document.querySelector("#themeToggle");
 
 const setTheme = (name) => {
-
     const dark = name === "dark";
-
     root.dataset.theme = name;
-
-    toggle.textContent = dark ? "Light" : "Dark";
-
+    if (toggle) {
+        toggle.textContent = dark ? "Light" : "Dark";
+    }
     localStorage.setItem("theme", name);
-
 };
 
 const systemDark = window.matchMedia(
@@ -39,31 +20,24 @@ const savedTheme = localStorage.getItem("theme");
 
 setTheme(savedTheme || (systemDark ? "dark" : "light"));
 
-toggle.addEventListener("click", () => {
-
-    const currentTheme = root.dataset.theme;
-
-    setTheme(currentTheme === "dark" ? "light" : "dark");
-
-});
+if (toggle) {
+    toggle.addEventListener("click", () => {
+        const currentTheme = root.dataset.theme;
+        setTheme(currentTheme === "dark" ? "light" : "dark");
+    });
+}
 
 
 // ---------- Notice Storage ----------
 
 const getNotices = () => {
-
     try {
-
         return JSON.parse(
             localStorage.getItem("campusNotices")
         ) || [];
-
     } catch {
-
         return [];
-
     }
-
 };
 
 
@@ -73,17 +47,16 @@ const noticeList = document.querySelector("#noticeList");
 const emptyMessage = document.querySelector("#emptyMessage");
 
 const displayNotices = () => {
-
     const notices = getNotices();
+    if (!noticeList) return;
 
     noticeList.innerHTML = "";
 
     notices.forEach((notice) => {
-
         const article = document.createElement("article");
         article.className = "notice";
 
-        const heading = document.createElement("h2");
+        const heading = document.createElement("h3");
         heading.textContent = notice.title;
 
         const meta = document.createElement("p");
@@ -105,13 +78,12 @@ const displayNotices = () => {
         email.textContent = "Posted by: " + notice.email;
 
         article.append(heading, meta, message, email);
-
         noticeList.appendChild(article);
-
     });
 
-    emptyMessage.hidden = notices.length > 0;
-
+    if (emptyMessage) {
+        emptyMessage.hidden = notices.length > 0;
+    }
 };
 
 
@@ -120,64 +92,55 @@ const displayNotices = () => {
 const noticeForm = document.querySelector("#noticeForm");
 const formMessage = document.querySelector("#formMessage");
 
-noticeForm.addEventListener("submit", (e) => {
+if (noticeForm) {
+    noticeForm.addEventListener("submit", (e) => {
+        e.preventDefault();
 
-    e.preventDefault();
+        const form = noticeForm.elements;
 
-    const form = noticeForm.elements;
+        const newNotice = {
+            title: form.title.value.trim(),
+            category: form.category.value,
+            date: form.date.value,
+            message: form.message.value.trim(),
+            email: form.email.value.trim(),
+        };
 
-    const newNotice = {
+        if (
+            !newNotice.title ||
+            !newNotice.date ||
+            !newNotice.message ||
+            !newNotice.email
+        ) {
+            if (formMessage) {
+                formMessage.textContent = "Please complete all fields.";
+            }
+            return;
+        }
 
-        title: form.title.value.trim(),
+        const notices = getNotices();
+        notices.unshift(newNotice);
 
-        category: form.category.value,
+        try {
+            localStorage.setItem(
+                "campusNotices",
+                JSON.stringify(notices)
+            );
 
-        date: form.date.value,
+            displayNotices();
+            noticeForm.reset();
 
-        message: form.message.value.trim(),
-
-        email: form.email.value.trim(),
-
-    };
-
-    if (
-        !newNotice.title ||
-        !newNotice.date ||
-        !newNotice.message ||
-        !newNotice.email
-    ) {
-
-        formMessage.textContent = "Please complete all fields.";
-
-        return;
-
-    }
-
-    const notices = getNotices();
-
-    notices.unshift(newNotice);
-
-    try {
-
-        localStorage.setItem(
-            "campusNotices",
-            JSON.stringify(notices)
-        );
-
-        displayNotices();
-
-        noticeForm.reset();
-
-        formMessage.textContent = "Notice posted successfully!";
-
-    } catch {
-
-        formMessage.textContent =
-            "Unable to save notice. Browser storage may be full.";
-
-    }
-
-});
+            if (formMessage) {
+                formMessage.textContent = "Notice posted successfully!";
+            }
+        } catch {
+            if (formMessage) {
+                formMessage.textContent =
+                    "Unable to save notice. Browser storage may be full.";
+            }
+        }
+    });
+}
 
 
 // ---------- Load Saved Notices ----------
