@@ -1,5 +1,7 @@
 /* ---------- Theme Variables ---------- */
-
+[hidden] {
+    display: none !important;
+}
 :root {
     color-scheme: light;
 
