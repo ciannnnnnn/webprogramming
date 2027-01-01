@@ -70,6 +70,13 @@ body {
 /* ---------- Auth / Landing Screen ---------- */
 
 #authScreen {
+    #authScreen[hidden],
+#app[hidden],
+#welcomeView[hidden],
+#loginView[hidden],
+#registerView[hidden] {
+    display: none !important;
+}
     min-height: 100vh;
     display: flex;
     align-items: center;
