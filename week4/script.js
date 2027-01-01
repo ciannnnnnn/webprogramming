@@ -1,160 +1,303 @@
-// ---------- Splash Screen ----------
+// ---------- Default Notices ----------
+const defaultNotices = [
+    {
+        title: "Library hours extended",
+        date: "12 October 2026",
+        category: "Academic",
+        message: "The library will remain open until 9 PM during examination week."
+    },
+    {
+        title: "University announcement",
+        date: "15 October 2026",
+        category: "Announcement",
+        message: "Students are encouraged to check the university bulletin board for the latest campus announcements."
+    },
+    {
+        title: "Enrollment reminder",
+        date: "18 October 2026",
+        category: "Academic",
+        message: "Last day to add or drop subjects is Friday."
+    },
+    {
+        title: "Programming contest",
+        date: "20 October 2026",
+        category: "Event",
+        message: "Sign up at the CCS office by Monday."
+    },
+    {
+        title: "Wi-Fi maintenance",
+        date: "22 October 2026",
+        category: "Other",
+        message: "The campus network is down Sunday morning."
+    }
+];
 
-window.addEventListener("DOMContentLoaded", () => {
+// ---------- DOM Elements ----------
+const splash = document.getElementById("splash");
+const authScreen = document.getElementById("authScreen");
+const welcomeView = document.getElementById("welcomeView");
+const loginView = document.getElementById("loginView");
+const registerView = document.getElementById("registerView");
+const app = document.getElementById("app");
+
+const showLoginBtn = document.getElementById("showLoginBtn");
+const showRegisterBtn = document.getElementById("showRegisterBtn");
+const toRegisterLink = document.getElementById("toRegisterLink");
+const toLoginLink = document.getElementById("toLoginLink");
+
+const loginForm = document.getElementById("loginForm");
+const loginError = document.getElementById("loginError");
+const registerForm = document.getElementById("registerForm");
+const registerError = document.getElementById("registerError");
+
+const userGreeting = document.getElementById("userGreeting");
+const logoutBtn = document.getElementById("logoutBtn");
+const themeToggle = document.getElementById("themeToggle");
+
+const searchInput = document.getElementById("searchInput");
+const noticeList = document.getElementById("noticeList");
+const emptyMessage = document.getElementById("emptyMessage");
+const noticeForm = document.getElementById("noticeForm");
+const formMessage = document.getElementById("formMessage");
+
+// ---------- Storage Keys ----------
+const USERS_KEY = "pclu_users";
+const SESSION_KEY = "pclu_current_user";
+const NOTICES_KEY = "pclu_notices";
+const THEME_KEY = "pclu_theme";
+
+// ---------- Splash Screen ----------
+window.addEventListener("load", () => {
     setTimeout(() => {
-        const splash = document.querySelector("#splash");
-        if (splash) {
-            splash.classList.add("hidden");
-        }
-    }, 600);
+        splash.classList.add("hidden");
+    }, 900);
 });
 
+// ---------- Theme Toggle ----------
+function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeToggle.textContent = theme === "dark" ? "Light" : "Dark";
+}
 
-// ---------- Dark / Light Theme ----------
+const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+applyTheme(savedTheme);
 
-const root = document.documentElement;
-const toggle = document.querySelector("#themeToggle");
+themeToggle.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    const next = current === "dark" ? "light" : "dark";
+    applyTheme(next);
+    localStorage.setItem(THEME_KEY, next);
+});
 
-const setTheme = (name) => {
-    const dark = name === "dark";
-    root.dataset.theme = name;
-    if (toggle) {
-        toggle.textContent = dark ? "Light" : "Dark";
-    }
-    localStorage.setItem("theme", name);
-};
+// ---------- Auth View Switching ----------
+function showAuthView(view) {
+    welcomeView.hidden = view !== "welcome";
+    loginView.hidden = view !== "login";
+    registerView.hidden = view !== "register";
+    loginError.textContent = "";
+    registerError.textContent = "";
+}
 
-const systemDark = window.matchMedia(
-    "(prefers-color-scheme: dark)"
-).matches;
+showLoginBtn.addEventListener("click", () => showAuthView("login"));
+showRegisterBtn.addEventListener("click", () => showAuthView("register"));
+toRegisterLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    showAuthView("register");
+});
+toLoginLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    showAuthView("login");
+});
 
-const savedTheme = localStorage.getItem("theme");
+// ---------- Helpers ----------
+function getUsers() {
+    return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+}
 
-setTheme(savedTheme || (systemDark ? "dark" : "light"));
+function saveUsers(users) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
 
-if (toggle) {
-    toggle.addEventListener("click", () => {
-        const currentTheme = root.dataset.theme;
-        setTheme(currentTheme === "dark" ? "light" : "dark");
+function getNotices() {
+    const stored = JSON.parse(localStorage.getItem(NOTICES_KEY));
+    return stored && stored.length > 0 ? stored : defaultNotices;
+}
+
+function saveNotices(notices) {
+    localStorage.setItem(NOTICES_KEY, JSON.stringify(notices));
+}
+
+function formatDate(dateStr) {
+    const date = new Date(dateStr + "T00:00:00");
+    if (isNaN(date)) return dateStr;
+    return date.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
     });
 }
 
+// ---------- Render App State ----------
+function enterApp(user) {
+    authScreen.hidden = true;
+    app.hidden = false;
+    userGreeting.textContent = `Hello, ${user.name}`;
+    document.getElementById("email").value = user.email;
+    renderNotices(searchInput.value);
+}
 
-// ---------- Notice Storage ----------
+function exitApp() {
+    localStorage.removeItem(SESSION_KEY);
+    app.hidden = true;
+    authScreen.hidden = false;
+    showAuthView("welcome");
+    loginForm.reset();
+    registerForm.reset();
+}
 
-const getNotices = () => {
-    try {
-        return JSON.parse(
-            localStorage.getItem("campusNotices")
-        ) || [];
-    } catch {
-        return [];
+// ---------- Register ----------
+registerForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    registerError.textContent = "";
+
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const password = document.getElementById("regPassword").value;
+    const confirm = document.getElementById("regConfirm").value;
+
+    if (password !== confirm) {
+        registerError.textContent = "Passwords do not match.";
+        return;
     }
-};
 
+    const users = getUsers();
+    if (users.some((u) => u.email === email)) {
+        registerError.textContent = "An account with this email already exists.";
+        return;
+    }
 
-// ---------- Display Notices ----------
+    const newUser = { name, email, password };
+    users.push(newUser);
+    saveUsers(users);
+    localStorage.setItem(SESSION_KEY, JSON.stringify(newUser));
+    enterApp(newUser);
+});
 
-const noticeList = document.querySelector("#noticeList");
-const emptyMessage = document.querySelector("#emptyMessage");
+// ---------- Log in ----------
+loginForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    loginError.textContent = "";
 
-const displayNotices = () => {
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
+
+    const users = getUsers();
+    const user = users.find((u) => u.email === email && u.password === password);
+
+    if (!user) {
+        loginError.textContent = "Invalid email or password.";
+        return;
+    }
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    enterApp(user);
+});
+
+// ---------- Log out ----------
+logoutBtn.addEventListener("click", exitApp);
+
+// ---------- Render & Search Notices ----------
+function renderNotices(query = "") {
     const notices = getNotices();
-    if (!noticeList) return;
+    const q = query.trim().toLowerCase();
+
+    const filtered = notices.filter((n) => {
+        if (!q) return true;
+        return (
+            n.title.toLowerCase().includes(q) ||
+            n.category.toLowerCase().includes(q) ||
+            n.message.toLowerCase().includes(q) ||
+            n.date.toLowerCase().includes(q)
+        );
+    });
 
     noticeList.innerHTML = "";
 
-    notices.forEach((notice) => {
+    if (filtered.length === 0) {
+        emptyMessage.hidden = false;
+        return;
+    }
+
+    emptyMessage.hidden = true;
+
+    filtered.forEach((notice) => {
         const article = document.createElement("article");
         article.className = "notice";
 
-        const heading = document.createElement("h3");
-        heading.textContent = notice.title;
+        const h3 = document.createElement("h3");
+        h3.textContent = notice.title;
 
         const meta = document.createElement("p");
         meta.className = "meta";
-
-        const date = document.createTextNode(notice.date + " ");
+        meta.textContent = notice.date + " ";
 
         const tag = document.createElement("span");
         tag.className = "tag";
         tag.textContent = notice.category;
+        meta.appendChild(tag);
 
-        meta.append(date, tag);
+        const msg = document.createElement("p");
+        msg.textContent = notice.message;
 
-        const message = document.createElement("p");
-        message.textContent = notice.message;
-
-        const email = document.createElement("p");
-        email.className = "meta";
-        email.textContent = "Posted by: " + notice.email;
-
-        article.append(heading, meta, message, email);
+        article.append(h3, meta, msg);
         noticeList.appendChild(article);
-    });
-
-    if (emptyMessage) {
-        emptyMessage.hidden = notices.length > 0;
-    }
-};
-
-
-// ---------- Post a Notice ----------
-
-const noticeForm = document.querySelector("#noticeForm");
-const formMessage = document.querySelector("#formMessage");
-
-if (noticeForm) {
-    noticeForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-
-        const form = noticeForm.elements;
-
-        const newNotice = {
-            title: form.title.value.trim(),
-            category: form.category.value,
-            date: form.date.value,
-            message: form.message.value.trim(),
-            email: form.email.value.trim(),
-        };
-
-        if (
-            !newNotice.title ||
-            !newNotice.date ||
-            !newNotice.message ||
-            !newNotice.email
-        ) {
-            if (formMessage) {
-                formMessage.textContent = "Please complete all fields.";
-            }
-            return;
-        }
-
-        const notices = getNotices();
-        notices.unshift(newNotice);
-
-        try {
-            localStorage.setItem(
-                "campusNotices",
-                JSON.stringify(notices)
-            );
-
-            displayNotices();
-            noticeForm.reset();
-
-            if (formMessage) {
-                formMessage.textContent = "Notice posted successfully!";
-            }
-        } catch {
-            if (formMessage) {
-                formMessage.textContent =
-                    "Unable to save notice. Browser storage may be full.";
-            }
-        }
     });
 }
 
+searchInput.addEventListener("input", () => {
+    renderNotices(searchInput.value);
+});
 
-// ---------- Load Saved Notices ----------
+// ---------- Post a Notice ----------
+noticeForm.addEventListener("submit", (e) => {
+    e.preventDefault();
 
-displayNotices();
+    const title = document.getElementById("title").value.trim();
+    const category = document.getElementById("category").value;
+    const rawDate = document.getElementById("date").value;
+    const message = document.getElementById("message").value.trim();
+
+    const newNotice = {
+        title,
+        category,
+        date: formatDate(rawDate),
+        message
+    };
+
+    const notices = getNotices();
+    notices.unshift(newNotice);
+    saveNotices(notices);
+
+    noticeForm.reset();
+    const currentUser = JSON.parse(localStorage.getItem(SESSION_KEY));
+    if (currentUser) {
+        document.getElementById("email").value = currentUser.email;
+    }
+
+    formMessage.textContent = "Notice posted successfully!";
+    renderNotices(searchInput.value);
+
+    setTimeout(() => {
+        formMessage.textContent = "";
+    }, 3000);
+});
+
+// ---------- Initial Session Check ----------
+const activeUser = JSON.parse(localStorage.getItem(SESSION_KEY));
+if (activeUser) {
+    enterApp(activeUser);
+} else {
+    app.hidden = true;
+    authScreen.hidden = false;
+    showAuthView("welcome");
+}

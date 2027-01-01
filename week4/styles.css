@@ -65,6 +65,141 @@ body {
     transition: background-color 0.25s, color 0.25s;
 }
 
+/* ---------- Auth / Landing Screen ---------- */
+
+#authScreen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: var(--page);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 8px solid var(--navy);
+    border-radius: 16px;
+    padding: 36px 28px;
+    box-shadow: 0 8px 24px rgba(23, 40, 107, 0.12);
+}
+
+.auth-welcome {
+    max-width: 520px;
+    text-align: center;
+}
+
+.auth-logo {
+    width: 90px;
+    height: auto;
+    padding: 5px;
+    margin-bottom: 12px;
+    background: #ffffff;
+    border: 3px solid var(--navy);
+    border-radius: 14px;
+}
+
+.auth-card h1 {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    color: var(--navy);
+}
+
+:root[data-theme="dark"] .auth-card h1 {
+    color: var(--gold);
+}
+
+.auth-card h2 {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.auth-subtitle {
+    margin: 0 0 24px;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.auth-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-primary {
+    background: var(--navy);
+    color: #ffffff;
+    border: 2px solid var(--navy);
+    padding: 10px 26px;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    background: var(--gold);
+    border-color: var(--navy);
+    color: var(--navy);
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+    padding: 10px 26px;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+:root[data-theme="dark"] .btn-outline {
+    color: var(--gold);
+    border-color: var(--gold);
+}
+
+.btn-outline:hover,
+.btn-outline:focus-visible {
+    background: var(--navy);
+    color: #ffffff;
+}
+
+.btn-full {
+    width: 100%;
+    margin-top: 6px;
+}
+
+.auth-switch {
+    text-align: center;
+    margin: 18px 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+}
+
+.auth-switch a {
+    color: var(--navy);
+    font-weight: 700;
+}
+
+:root[data-theme="dark"] .auth-switch a {
+    color: var(--gold);
+}
+
+.auth-error {
+    color: var(--red);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: -6px 0 12px;
+    min-height: 1.2em;
+}
+
 /* ---------- Header ---------- */
 
 header {
@@ -97,12 +232,44 @@ header h1 {
     text-align: left;
 }
 
-/* ---------- Theme Toggle (Right Side) ---------- */
+/* ---------- Header Controls (Greeting, Logout, Theme) ---------- */
+
+.header-controls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.user-greeting {
+    font-weight: 700;
+    color: var(--navy);
+}
+
+:root[data-theme="dark"] .user-greeting {
+    color: var(--gold);
+}
+
+#logoutBtn {
+    padding: 7px 16px;
+    background: var(--red);
+    color: #ffffff;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#logoutBtn:hover,
+#logoutBtn:focus-visible {
+    background: var(--navy);
+    color: #ffffff;
+}
 
 #themeToggle {
-    margin-left: auto;
     flex-shrink: 0;
-    padding: 8px 20px;
+    padding: 7px 18px;
     background: var(--gold);
     color: var(--navy);
     border: 2px solid var(--navy);
@@ -208,6 +375,12 @@ h2 {
 
 :root[data-theme="dark"] h2 {
     color: var(--gold);
+}
+
+/* ---------- Search Bar ---------- */
+
+.search-bar {
+    margin-bottom: 18px;
 }
 
 /* ---------- Table ---------- */
@@ -466,7 +639,13 @@ footer {
         width: 60px;
     }
 
-    #themeToggle {
+    .header-controls {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    #themeToggle,
+    #logoutBtn {
         padding: 7px 14px;
     }
 
